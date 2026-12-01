@@ -161,10 +161,13 @@ Coverage target is 95%+. Generate reports with:
 
 - **`tck`** - Enables Technology Compatibility Kit test mode
 - **`parsing-tables`** - Enables parser table generation
+- **`dsntk-feel-number/pure-rust`** - Uses the pure-Rust decimal128 backend instead of the Intel(R) library (`dfp-number-sys`) on native targets; this backend is always used on `wasm32`
 
 ```bash
 cargo +stable build --workspace --features=tck
 cargo +stable clippy --workspace --all-targets --features=tck
+cargo +stable test --workspace --features dsntk-feel-number/pure-rust
+cargo +stable check --target wasm32-unknown-unknown -p dsntk-evaluator
 ```
 
 ## CI/CD
@@ -181,7 +184,7 @@ Triggered on pushes to `main` and `releases/**` branches.
 
 - **XML parsing:** Uses `roxmltree` for DMN model XML
 - **HTTP server:** Actix-web 4.x
-- **Number handling:** Custom decimal floating-point via `dfp-number-sys`
+- **Number handling:** IEEE 754-2008 decimal128 via `dfp-number-sys` (Intel library, native default) or the pure-Rust backend in `feel-number/src/rust_dfp` (wasm32, `pure-rust` feature)
 - **CLI:** Built with `clap` (cargo feature)
 - **DMN schemas:** XSD schemas for versions 1.3, 1.4, and 1.5 in `schemas/`
 

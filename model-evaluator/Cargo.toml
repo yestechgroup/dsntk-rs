@@ -23,4 +23,5 @@ dsntk-model = { workspace = true }
 antex = { workspace = true }
 walkdir = { workspace = true }
 dsntk-examples = { workspace = true }
+dsntk-feel-number = { workspace = true }
 dsntk-recognizer = { workspace = true }

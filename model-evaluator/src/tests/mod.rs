@@ -104,6 +104,17 @@ fn build_model_name(model_content: &str) -> String {
   definitions.name().to_string()
 }
 
+/// Returns the expected value depending on the decimal floating-point backend:
+/// the Intel(R) library or the pure-Rust implementation. They differ only in the last digit(s)
+/// of some results of exponentiation, which are correctly rounded in the pure-Rust backend.
+pub fn by_backend<'a>(intel: &'a str, rust: &'a str) -> &'a str {
+  if dsntk_feel_number::BACKEND == "rust" {
+    rust
+  } else {
+    intel
+  }
+}
+
 /// Utility function that evaluates a [Decision] specified by name and compares the result.
 fn assert_decision(model_evaluator: &ModelEvaluator, model_namespace: &str, model_name: &str, invocable: &str, input_data: &FeelContext, expected: &str) {
   let actual = model_evaluator.evaluate_invocable(model_namespace, model_name, invocable, input_data).to_string();
