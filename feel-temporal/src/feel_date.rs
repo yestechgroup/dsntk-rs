@@ -4,7 +4,7 @@ use crate::defs::*;
 use crate::errors::*;
 use crate::feel_ym_duration::FeelYearsAndMonthsDuration;
 use crate::FeelDaysAndTimeDuration;
-use chrono::{DateTime, Datelike, Days, FixedOffset, Local, LocalResult, Months, NaiveDate, TimeZone, Weekday};
+use chrono::{DateTime, Datelike, Days, FixedOffset, LocalResult, Months, NaiveDate, TimeZone, Weekday};
 use dsntk_common::DsntkError;
 use dsntk_feel_number::FeelNumber;
 use std::cmp::Ordering;
@@ -230,9 +230,9 @@ impl FeelDate {
     }
   }
 
-  /// Returns today's date in local time.
+  /// Returns today's date in local time (see [with_now](crate::with_now) to pin the clock).
   pub fn today() -> Self {
-    let today = Local::now();
+    let today = crate::clock::now();
     Self(today.year(), today.month(), today.day())
   }
 

@@ -1,5 +1,6 @@
 //! Implementation of FEEL temporal artifacts.
 
+use crate::clock;
 use crate::feel_date_time::FeelDateTime;
 use crate::feel_zone::FeelZone;
 use chrono::{DateTime, Datelike, FixedOffset, Local, LocalResult, NaiveDate, NaiveDateTime, NaiveTime, TimeZone, Timelike, Utc};
@@ -77,7 +78,7 @@ pub fn date_time_offset_dt(date: (i32, u32, u32), time: (u32, u32, u32, u32), of
 }
 
 pub fn date_time_offset_t(time: (u32, u32, u32, u32), offset: i32) -> Option<DateTime<FixedOffset>> {
-  let today = Local::now();
+  let today = clock::now();
   date_time_offset_dt((today.year(), today.month(), today.day()), time, offset)
 }
 
@@ -96,7 +97,7 @@ pub fn get_local_offset_dt(date: (i32, u32, u32), time: (u32, u32, u32, u32)) ->
 /// Returns the time offset (in seconds) between local time zone
 /// and UTC time zone at specified **time** today.
 pub fn get_local_offset_t(time: (u32, u32, u32, u32)) -> Option<i32> {
-  let today = Local::now();
+  let today = clock::now();
   get_local_offset_dt((today.year(), today.month(), today.day()), time)
 }
 
@@ -126,13 +127,13 @@ pub fn get_zone_offset_dt(zone_name: &str, date: (i32, u32, u32), time: (u32, u3
 /// Returns time offset (in seconds) between named time zone
 /// and UTC time zone at specified **time** today.
 pub fn get_zone_offset_t(zone_name: &str, time: (u32, u32, u32, u32)) -> Option<i32> {
-  let today = Local::now();
+  let today = clock::now();
   get_zone_offset_dt(zone_name, (today.year(), today.month(), today.day()), time)
 }
 
 /// Returns time offset (in seconds) of the named time zone and UTC time zone.
 pub fn get_zone_offset(zone_name: &str) -> Option<i32> {
-  let now = Utc::now();
+  let now = clock::now().with_timezone(&Utc);
   let time = now.time();
   let t = (time.hour(), time.minute(), time.second(), time.nanosecond());
   let d = (now.year(), now.month(), now.day());

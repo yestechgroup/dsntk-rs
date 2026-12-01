@@ -8,7 +8,7 @@ use crate::defs::*;
 use crate::errors::err_date_time_conversion_failed;
 use crate::feel_ym_duration::FeelYearsAndMonthsDuration;
 use crate::FeelDaysAndTimeDuration;
-use chrono::{DateTime, Datelike, Duration, FixedOffset, Local, Timelike};
+use chrono::{DateTime, Datelike, Duration, FixedOffset, Timelike};
 use dsntk_common::{DsntkError, Result};
 use std::cmp::Ordering;
 use std::fmt;
@@ -294,9 +294,9 @@ impl FeelDateTime {
     Some(Self(date, time))
   }
 
-  /// Returns today's date and time (local time).
+  /// Returns today's date and time in local time (see [with_now](crate::with_now) to pin the clock).
   pub fn now() -> Self {
-    let now = Local::now();
+    let now = crate::clock::now();
     Self(
       FeelDate::new(now.year(), now.month(), now.day()).unwrap(), // Unwrap is ok here, date can not be invalid.
       FeelTime::local(now.hour() as u8, now.minute() as u8, now.second() as u8, now.nanosecond() as u64),

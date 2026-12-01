@@ -20,4 +20,5 @@ dsntk-feel-temporal = { workspace = true }
 dsntk-macros = { workspace = true }
 
 [dev-dependencies]
+chrono = { workspace = true }
 dsntk-feel-number = { workspace = true }
