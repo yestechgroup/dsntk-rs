@@ -3,6 +3,7 @@
 #[macro_use]
 extern crate dsntk_macros;
 
+mod clock;
 mod defs;
 mod errors;
 mod feel_date;
@@ -15,6 +16,7 @@ mod feel_zone;
 #[cfg(test)]
 mod tests;
 
+pub use clock::with_now;
 pub use defs::{Day, DayOfWeek, DayOfYear, Month, MonthOfYear, WeekOfYear, Year};
 pub use feel_date::FeelDate;
 pub use feel_date_time::FeelDateTime;

@@ -20,8 +20,12 @@ dsntk-macros = { workspace = true }
 dsntk-model = { workspace = true }
 
 [dev-dependencies]
+chrono = { workspace = true }
 antex = { workspace = true }
 walkdir = { workspace = true }
 dsntk-examples = { workspace = true }
 dsntk-feel-number = { workspace = true }
 dsntk-recognizer = { workspace = true }
+
+[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+wasm-bindgen-test = { workspace = true }

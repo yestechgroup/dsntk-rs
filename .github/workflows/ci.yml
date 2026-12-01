@@ -79,6 +79,17 @@ jobs:
           -p dsntk-common -p dsntk-feel-number -p dsntk-feel-temporal -p dsntk-feel-regex
           -p dsntk-feel -p dsntk-feel-parser -p dsntk-feel-evaluator -p dsntk-recognizer
           -p dsntk-model -p dsntk-model-evaluator -p dsntk-evaluator
+      # wasm-bindgen-test-runner must match the version of wasm-bindgen in Cargo.lock
+      - name: Read wasm-bindgen version
+        id: wasm-bindgen
+        run: echo "version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"$/\1/p')" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}
+      - name: Run wasm smoke tests (Node.js)
+        env:
+          CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: wasm-bindgen-test-runner
+        run: cargo +stable test --target wasm32-unknown-unknown -p dsntk-model-evaluator --test wasm
 
   coverage:
     name: Coverage
