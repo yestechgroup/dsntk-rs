@@ -70,7 +70,8 @@ impl FeelNumber {
 
   /// Creates a new [FeelNumber] from [isize].
   fn from_isize(n: isize) -> Self {
-    Self(bid128_from_string(&format!("{n}"), round!(), flags!()), false)
+    // isize is at most 64 bits wide on all supported targets, so this cast is lossless.
+    Self(bid128_from_int64(n as i64), false)
   }
 
   /// Returns an absolute value of this [FeelNumber].
@@ -577,26 +578,15 @@ impl From<i64> for FeelNumber {
 }
 
 impl From<isize> for FeelNumber {
-  #[cfg(target_pointer_width = "64")]
   fn from(value: isize) -> Self {
-    Self(bid128_from_int64(value.try_into().unwrap()), false)
-  }
-
-  #[cfg(not(target_pointer_width = "64"))]
-  fn from(value: isize) -> Self {
-    compile_error!("Implement conversion from isize for other architectures as 64-bit")
+    Self::from_isize(value)
   }
 }
 
 impl From<usize> for FeelNumber {
-  #[cfg(target_pointer_width = "64")]
   fn from(value: usize) -> Self {
-    Self(bid128_from_uint64(value.try_into().unwrap()), false)
-  }
-
-  #[cfg(not(target_pointer_width = "64"))]
-  fn from(value: usize) -> Self {
-    compile_error!("Implement conversion from isize for other architectures as 64-bit")
+    // usize is at most 64 bits wide on all supported targets, so this cast is lossless.
+    Self(bid128_from_uint64(value as u64), false)
   }
 }
 
@@ -779,19 +769,13 @@ impl TryFrom<FeelNumber> for usize {
 impl TryFrom<&FeelNumber> for usize {
   type Error = DsntkError;
 
-  #[cfg(target_pointer_width = "64")]
   fn try_from(value: &FeelNumber) -> Result<Self, Self::Error> {
     let mut flags = EXE_CLEAR;
     let n = bid128_to_uint64_int(value.0, &mut flags);
     if flags != EXE_CLEAR {
       return Err(err_number_conversion_failed());
     }
-    Ok(n.try_into().unwrap())
-  }
-
-  #[cfg(not(target_pointer_width = "64"))]
-  fn try_from(value: &FeelNumber) -> Result<Self, Self::Error> {
-    compile_error!("Implement conversion from usize for other architectures as 64-bit")
+    usize::try_from(n).map_err(|_| err_number_conversion_failed())
   }
 }
 
@@ -806,18 +790,12 @@ impl TryFrom<FeelNumber> for isize {
 impl TryFrom<&FeelNumber> for isize {
   type Error = DsntkError;
 
-  #[cfg(target_pointer_width = "64")]
   fn try_from(value: &FeelNumber) -> Result<Self, Self::Error> {
     let mut flags = EXE_CLEAR;
     let n = bid128_to_int64_int(value.0, &mut flags);
     if flags != EXE_CLEAR {
       return Err(err_number_conversion_failed());
     }
-    Ok(n.try_into().unwrap())
-  }
-
-  #[cfg(not(target_pointer_width = "64"))]
-  fn try_from(value: &FeelNumber) -> Result<Self, Self::Error> {
-    compile_error!("Implement conversion from isize for other architectures as 64-bit")
+    isize::try_from(n).map_err(|_| err_number_conversion_failed())
   }
 }

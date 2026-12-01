@@ -53,13 +53,13 @@ fn _0008() {
 #[test]
 fn _0009() {
   let x: FeelNumber = isize::MIN.into();
-  eqs!("-9223372036854775808", x);
+  assert_eq!(isize::MIN.to_string(), x.to_string());
 }
 
 #[test]
 fn _0010() {
   let x: FeelNumber = usize::MAX.into();
-  eqs!("18446744073709551615", x);
+  assert_eq!(usize::MAX.to_string(), x.to_string());
 }
 
 #[test]
@@ -183,10 +183,12 @@ fn _0022() {
   assert!(isize::try_from(num!(0)).is_ok());
   assert!(isize::try_from(num!(0.999)).is_ok());
   assert!(isize::try_from(num!(-0.999)).is_ok());
-  assert!(isize::try_from(num!(9223372036854775807)).is_ok());
-  assert!(isize::try_from(num!(-9223372036854775808)).is_ok());
-  assert!(isize::try_from(num!(9223372036854775808)).is_err());
-  assert!(isize::try_from(num!(-9223372036854775809)).is_err());
+  if cfg!(target_pointer_width = "64") {
+    assert!(isize::try_from(num!(9223372036854775807)).is_ok());
+    assert!(isize::try_from(num!(-9223372036854775808)).is_ok());
+    assert!(isize::try_from(num!(9223372036854775808)).is_err());
+    assert!(isize::try_from(num!(-9223372036854775809)).is_err());
+  }
 }
 
 #[test]
@@ -195,8 +197,25 @@ fn _0023() {
   assert_eq!(300_000_000_usize, usize::try_from(num!(300000000)).unwrap());
   assert!(usize::try_from(num!(0)).is_ok());
   assert!(usize::try_from(num!(0.999)).is_ok());
-  assert!(usize::try_from(num!(18446744073709551615)).is_ok());
-  assert!(usize::try_from(num!(18446744073709551615.999)).is_ok());
-  assert!(usize::try_from(num!(18446744073709551616)).is_err());
+  if cfg!(target_pointer_width = "64") {
+    assert!(usize::try_from(num!(18446744073709551615)).is_ok());
+    assert!(usize::try_from(num!(18446744073709551615.999)).is_ok());
+    assert!(usize::try_from(num!(18446744073709551616)).is_err());
+  }
   assert!(usize::try_from(num!(-1)).is_err());
+}
+
+#[test]
+fn _0024() {
+  // Portable bounds checks, valid for any pointer width.
+  let one = FeelNumber::one();
+  assert_eq!(isize::MAX, isize::try_from(FeelNumber::from(isize::MAX)).unwrap());
+  assert_eq!(isize::MIN, isize::try_from(FeelNumber::from(isize::MIN)).unwrap());
+  assert!(isize::try_from(FeelNumber::from(isize::MAX) + one).is_err());
+  assert!(isize::try_from(FeelNumber::from(isize::MIN) - one).is_err());
+  assert_eq!(usize::MAX, usize::try_from(FeelNumber::from(usize::MAX)).unwrap());
+  assert_eq!(0, usize::try_from(FeelNumber::from(usize::MIN)).unwrap());
+  assert!(usize::try_from(FeelNumber::from(usize::MAX) + one).is_err());
+  assert_eq!(FeelNumber::from(-42_i64), FeelNumber::from(-42_isize));
+  assert_eq!(FeelNumber::from(42_u64), FeelNumber::from(42_usize));
 }
