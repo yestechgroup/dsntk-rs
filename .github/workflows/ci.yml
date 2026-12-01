@@ -49,6 +49,32 @@ jobs:
           key: ${{ matrix.os }}
       - run: cargo +stable test --workspace
 
+  wasm32:
+    name: Check wasm32
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: wasm32
+      # Crates that already build for wasm32; this step must stay green.
+      - name: Check wasm32-ready crates
+        run: >
+          cargo +stable check --target wasm32-unknown-unknown
+          -p dsntk-common -p dsntk-examples -p dsntk-feel-grammar -p dsntk-feel-regex -p dsntk-recognizer
+      # dsntk-feel-number still builds Intel's C decimal library (dfp-number-sys), which cannot
+      # target wasm32. Drop `continue-on-error` once the pure-Rust FeelNumber backend lands (#16).
+      - name: Check evaluator stack
+        continue-on-error: true
+        run: >
+          cargo +stable check --target wasm32-unknown-unknown
+          -p dsntk-common -p dsntk-feel-number -p dsntk-feel-temporal -p dsntk-feel-regex
+          -p dsntk-feel -p dsntk-feel-parser -p dsntk-feel-evaluator -p dsntk-recognizer
+          -p dsntk-model -p dsntk-model-evaluator -p dsntk-evaluator
+
   coverage:
     name: Coverage
     runs-on: ubuntu-latest
