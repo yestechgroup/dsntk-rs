@@ -33,6 +33,8 @@ jobs:
           components: clippy
       - uses: Swatinem/rust-cache@v2
       - run: cargo +stable clippy --workspace --lib --bins --tests --examples -- -D warnings
+      - name: Clippy (pure-Rust decimal backend)
+        run: cargo +stable clippy --workspace --lib --bins --tests --examples --features dsntk-feel-number/pure-rust -- -D warnings
 
   test:
     name: Test
@@ -49,6 +51,17 @@ jobs:
           key: ${{ matrix.os }}
       - run: cargo +stable test --workspace
 
+  test-pure-rust:
+    name: Test (pure-Rust decimal backend)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: pure-rust
+      - run: cargo +stable test --workspace --features dsntk-feel-number/pure-rust
+
   wasm32:
     name: Check wasm32
     runs-on: ubuntu-latest
@@ -60,15 +73,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: wasm32
-      # Crates that already build for wasm32; this step must stay green.
-      - name: Check wasm32-ready crates
-        run: >
-          cargo +stable check --target wasm32-unknown-unknown
-          -p dsntk-common -p dsntk-examples -p dsntk-feel-grammar -p dsntk-feel-regex -p dsntk-recognizer
-      # dsntk-feel-number still builds Intel's C decimal library (dfp-number-sys), which cannot
-      # target wasm32. Drop `continue-on-error` once the pure-Rust FeelNumber backend lands (#16).
       - name: Check evaluator stack
-        continue-on-error: true
         run: >
           cargo +stable check --target wasm32-unknown-unknown
           -p dsntk-common -p dsntk-feel-number -p dsntk-feel-temporal -p dsntk-feel-regex

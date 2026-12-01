@@ -1,11 +1,11 @@
 //! # FEEL number type
 //!
-//! Implementation of the FEEL number type
-//! based on the **Intel(R) Decimal Floating-Point Math Library**.
+//! Implementation of the FEEL number type based on IEEE 754-2008 decimal128 arithmetic,
+//! provided either by the **Intel(R) Decimal Floating-Point Math Library** (default on native targets)
+//! or by the pure-Rust implementation (on `wasm32` targets and with the `pure-rust` feature).
 
+use crate::backend::*;
 use crate::errors::*;
-use dfp_number_sys::bid128_000::*;
-use dfp_number_sys::*;
 use dsntk_common::{DsntkError, Jsonify, Result};
 use std::cmp::Ordering;
 use std::fmt;

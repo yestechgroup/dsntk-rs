@@ -111,6 +111,17 @@ pub fn te_number(trace: bool, scope: &FeelScope, s: &str, num: i64, scale: i32) 
   textual_expression(trace, scope, s, Value::Number(FeelNumber::new(num, scale)));
 }
 
+/// Returns the expected value depending on the decimal floating-point backend:
+/// the Intel(R) library or the pure-Rust implementation. They differ only in the last digit(s)
+/// of some results of exponentiation, which are correctly rounded in the pure-Rust backend.
+pub fn by_backend<'a>(intel: &'a str, rust: &'a str) -> &'a str {
+  if dsntk_feel_number::BACKEND == "rust" {
+    rust
+  } else {
+    intel
+  }
+}
+
 /// Utility function that tests evaluation of numeric values.
 pub fn te_number_x(trace: bool, scope: &FeelScope, s: &str, num: &str) {
   textual_expression(trace, scope, s, Value::Number(num.parse::<FeelNumber>().unwrap()));

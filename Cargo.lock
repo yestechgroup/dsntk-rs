@@ -730,6 +730,7 @@ version = "0.3.0-dev"
 dependencies = [
  "dsntk-common",
  "dsntk-feel",
+ "dsntk-feel-number",
  "dsntk-feel-parser",
  "dsntk-feel-regex",
  "dsntk-feel-temporal",
@@ -752,6 +753,8 @@ dependencies = [
  "dfp-number-sys",
  "dsntk-common",
  "dsntk-macros",
+ "num-bigint",
+ "num-traits",
 ]
 
 [[package]]
@@ -833,6 +836,7 @@ dependencies = [
  "dsntk-examples",
  "dsntk-feel",
  "dsntk-feel-evaluator",
+ "dsntk-feel-number",
  "dsntk-feel-parser",
  "dsntk-feel-temporal",
  "dsntk-macros",
