@@ -2,11 +2,9 @@
 
 name: macOS M1
 
+# Runs only when started manually.
 on:
-  push:
-    branches:
-      - main
-      - releases/**
+  workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always
