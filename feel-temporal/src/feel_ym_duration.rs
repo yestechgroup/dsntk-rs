@@ -3,6 +3,7 @@
 use crate::errors::*;
 use dsntk_common::DsntkError;
 use regex::Regex;
+use std::str::FromStr;
 use std::sync::LazyLock;
 use std::{fmt, ops};
 
@@ -98,10 +99,10 @@ impl fmt::Display for FeelYearsAndMonthsDuration {
   }
 }
 
-impl TryFrom<&str> for FeelYearsAndMonthsDuration {
-  type Error = DsntkError;
+impl FromStr for FeelYearsAndMonthsDuration {
+  type Err = DsntkError;
   /// Converts a text into [FeelYearsAndMonthsDuration].
-  fn try_from(value: &str) -> Result<Self, Self::Error> {
+  fn from_str(value: &str) -> Result<Self, Self::Err> {
     if let Some(captures) = RE_YEARS_AND_MONTHS.captures(value) {
       let mut total_months = 0_i64;
       let mut contains_years = false;
@@ -136,6 +137,14 @@ impl TryFrom<&str> for FeelYearsAndMonthsDuration {
       }
     }
     Err(err_invalid_years_and_months_duration_literal(value))
+  }
+}
+
+impl TryFrom<&str> for FeelYearsAndMonthsDuration {
+  type Error = DsntkError;
+  /// Converts a text into [FeelYearsAndMonthsDuration].
+  fn try_from(value: &str) -> Result<Self, Self::Error> {
+    value.parse()
   }
 }
 

@@ -4,6 +4,7 @@ use crate::errors::err_invalid_hit_policy;
 use dsntk_common::DsntkError;
 use std::fmt;
 use std::fmt::Display;
+use std::str::FromStr;
 
 /// Represents a decision table.
 #[derive(Debug, Clone)]
@@ -170,10 +171,10 @@ impl Display for HitPolicy {
   }
 }
 
-impl TryFrom<&str> for HitPolicy {
-  type Error = DsntkError;
+impl FromStr for HitPolicy {
+  type Err = DsntkError;
   /// Creates a hit policy from [str].
-  fn try_from(value: &str) -> dsntk_common::Result<Self, Self::Error> {
+  fn from_str(value: &str) -> dsntk_common::Result<Self, Self::Err> {
     match value.trim() {
       "U" => Ok(HitPolicy::Unique),
       "A" => Ok(HitPolicy::Any),
@@ -188,6 +189,14 @@ impl TryFrom<&str> for HitPolicy {
       "C>" => Ok(HitPolicy::Collect(BuiltinAggregator::Max)),
       other => Err(err_invalid_hit_policy(other)),
     }
+  }
+}
+
+impl TryFrom<&str> for HitPolicy {
+  type Error = DsntkError;
+  /// Creates a hit policy from [str].
+  fn try_from(value: &str) -> dsntk_common::Result<Self, Self::Error> {
+    value.parse()
   }
 }
 

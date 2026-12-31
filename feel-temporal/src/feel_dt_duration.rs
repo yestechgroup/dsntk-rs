@@ -4,6 +4,7 @@ use crate::defs::*;
 use crate::errors::*;
 use dsntk_common::DsntkError;
 use regex::Regex;
+use std::str::FromStr;
 use std::sync::LazyLock;
 use std::{fmt, ops};
 
@@ -157,10 +158,10 @@ impl fmt::Display for FeelDaysAndTimeDuration {
   }
 }
 
-impl TryFrom<&str> for FeelDaysAndTimeDuration {
-  type Error = DsntkError;
+impl FromStr for FeelDaysAndTimeDuration {
+  type Err = DsntkError;
   /// Converts a text form of the days and time duration into [FeelDaysAndTimeDuration] struct.
-  fn try_from(value: &str) -> Result<Self, Self::Error> {
+  fn from_str(value: &str) -> Result<Self, Self::Err> {
     if let Some(captures) = RE_DAYS_AND_TIME.captures(value) {
       let mut is_valid = false;
       let mut nanoseconds = 0_i64;
@@ -206,6 +207,14 @@ impl TryFrom<&str> for FeelDaysAndTimeDuration {
       }
     }
     Err(err_invalid_date_and_time_duration_literal(value.to_string()))
+  }
+}
+
+impl TryFrom<&str> for FeelDaysAndTimeDuration {
+  type Error = DsntkError;
+  /// Converts a text form of the days and time duration into [FeelDaysAndTimeDuration] struct.
+  fn try_from(value: &str) -> Result<Self, Self::Error> {
+    value.parse()
   }
 }
 

@@ -7,6 +7,7 @@
 
 use self::errors::*;
 use crate::DsntkError;
+use std::str::FromStr;
 use uriparse::URIReference;
 
 /// URI reference used for utilizing `href` attribute.
@@ -30,11 +31,11 @@ impl HRef {
   }
 }
 
-impl TryFrom<&str> for HRef {
-  type Error = DsntkError;
+impl FromStr for HRef {
+  type Err = DsntkError;
 
-  /// Converts [HRef] from string.
-  fn try_from(s: &str) -> Result<Self, Self::Error> {
+  /// Parses [HRef] from string.
+  fn from_str(s: &str) -> Result<Self, Self::Err> {
     match URIReference::try_from(s) {
       Ok(mut uri_reference) => {
         uri_reference.normalize();
@@ -58,6 +59,15 @@ impl TryFrom<&str> for HRef {
       }
       Err(reason) => Err(err_invalid_reference(s, reason.to_string())),
     }
+  }
+}
+
+impl TryFrom<&str> for HRef {
+  type Error = DsntkError;
+
+  /// Converts [HRef] from string.
+  fn try_from(s: &str) -> Result<Self, Self::Error> {
+    s.parse()
   }
 }
 
