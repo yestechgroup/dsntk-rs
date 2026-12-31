@@ -491,7 +491,10 @@ impl Display for FeelNumber {
       }
     } else {
       let mut before = sb.to_string();
-      before.push_str(&"0".repeat(decimal_points));
+      // zero multiplied by any power of ten is still zero, so there is nothing to append
+      if !bid128_is_zero(self.0) {
+        before.push_str(&"0".repeat(decimal_points));
+      }
       let after = "".to_string();
       (before, after)
     };

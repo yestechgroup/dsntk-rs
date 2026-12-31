@@ -14,6 +14,7 @@ use std::cmp::Ordering;
 use std::fmt;
 use std::fmt::Display;
 use std::ops::{Add, Sub};
+use std::str::FromStr;
 
 /// FEEL date and time.
 #[derive(Debug, Clone)]
@@ -26,10 +27,10 @@ impl Display for FeelDateTime {
   }
 }
 
-impl TryFrom<&str> for FeelDateTime {
-  type Error = DsntkError;
+impl FromStr for FeelDateTime {
+  type Err = DsntkError;
   /// Converts string into [FeelDateTime].
-  fn try_from(s: &str) -> Result<Self, Self::Error> {
+  fn from_str(s: &str) -> Result<Self, Self::Err> {
     if let Some(captures) = RE_DATE_AND_TIME.captures(s) {
       if let Some(year_match) = captures.name("year") {
         if let Ok(mut year) = year_match.as_str().parse::<Year>() {
@@ -84,6 +85,14 @@ impl TryFrom<&str> for FeelDateTime {
       }
     }
     Err(err_invalid_date_time_literal(s))
+  }
+}
+
+impl TryFrom<&str> for FeelDateTime {
+  type Error = DsntkError;
+  /// Converts string into [FeelDateTime].
+  fn try_from(s: &str) -> Result<Self, Self::Error> {
+    s.parse()
   }
 }
 

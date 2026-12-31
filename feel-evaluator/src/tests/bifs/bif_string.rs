@@ -100,3 +100,23 @@ fn _0019() {
 fn _0020() {
   te_null(false, &scope!(), "string(f:1.1)", r#"parameter 'from' not found"#);
 }
+
+#[test]
+fn _0021() {
+  te_string(false, &scope!(), r#"string(0 / 52.0)"#, "0");
+}
+
+#[test]
+fn _0022() {
+  te_string(false, &scope!(), r#"string([0 / 52.0])"#, "[0]");
+}
+
+#[test]
+fn _0023() {
+  te_string(false, &scope!(), r#"string(-1 * 0 / 52.0)"#, "-0");
+}
+
+#[test]
+fn _0024() {
+  te_string(false, &scope!(), r#"string(0.00)"#, "0.00");
+}

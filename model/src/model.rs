@@ -9,6 +9,7 @@ use dsntk_feel::{FeelType, Name};
 use std::fmt;
 use std::fmt::Display;
 use std::slice::Iter;
+use std::str::FromStr;
 
 pub enum DmnVersion {
   V13,
@@ -1455,16 +1456,24 @@ impl Display for DecisionTableOrientation {
   }
 }
 
-impl TryFrom<&str> for DecisionTableOrientation {
-  type Error = DsntkError;
+impl FromStr for DecisionTableOrientation {
+  type Err = DsntkError;
   /// Tries to construct a decision table orientation from its text representation.
-  fn try_from(value: &str) -> Result<Self, Self::Error> {
+  fn from_str(value: &str) -> Result<Self, Self::Err> {
     match value.trim() {
       "Rule-as-Row" => Ok(DecisionTableOrientation::RuleAsRow),
       "Rule-as-Column" => Ok(DecisionTableOrientation::RuleAsColumn),
       "CrossTable" => Ok(DecisionTableOrientation::CrossTable),
       other => Err(err_invalid_decision_table_orientation(other)),
     }
+  }
+}
+
+impl TryFrom<&str> for DecisionTableOrientation {
+  type Error = DsntkError;
+  /// Tries to construct a decision table orientation from its text representation.
+  fn try_from(value: &str) -> Result<Self, Self::Error> {
+    value.parse()
   }
 }
 
@@ -1506,10 +1515,10 @@ impl Display for HitPolicy {
   }
 }
 
-impl TryFrom<&str> for HitPolicy {
-  type Error = DsntkError;
+impl FromStr for HitPolicy {
+  type Err = DsntkError;
   /// Creates a hit policy from text.
-  fn try_from(value: &str) -> Result<Self, Self::Error> {
+  fn from_str(value: &str) -> Result<Self, Self::Err> {
     match value.trim() {
       "U" => Ok(HitPolicy::Unique),
       "A" => Ok(HitPolicy::Any),
@@ -1524,6 +1533,14 @@ impl TryFrom<&str> for HitPolicy {
       "C>" => Ok(HitPolicy::Collect(BuiltinAggregator::Max)),
       other => Err(err_invalid_decision_table_hit_policy(other)),
     }
+  }
+}
+
+impl TryFrom<&str> for HitPolicy {
+  type Error = DsntkError;
+  /// Creates a hit policy from text.
+  fn try_from(value: &str) -> Result<Self, Self::Error> {
+    value.parse()
   }
 }
 
