@@ -51,3 +51,42 @@ fn test_to_string_009() {
 fn test_to_string_010() {
   assert_eq!("  50.1", format!("{:>6}", num!(50.1)));
 }
+
+#[test]
+fn test_to_string_011() {
+  // Zero with a positive exponent has no additional zeros.
+  eqs!("0", num!(0E+1));
+  eqs!("0", num!(0E+2));
+  eqs!("0", num!(0E+6111));
+  eqs!("0", num!(0) / num!(52.0));
+}
+
+#[test]
+fn test_to_string_012() {
+  // Zero with a negative exponent keeps its scale.
+  eqs!("0.00", num!(0.00));
+  eqs!("0.00", FeelNumber::new(0, 2));
+}
+
+#[test]
+fn test_to_string_013() {
+  // Non-zero number with a positive exponent keeps all its zeros.
+  eqs!("100", num!(1E+2));
+  eqs!("-100", num!(-1E+2));
+  eqs!("1000", num!(10E+2));
+}
+
+#[test]
+fn test_to_string_014() {
+  // The sign of the negative zero is deliberately preserved.
+  eqs!("-0", num!(-0));
+  eqs!("-0", num!(-0E+1));
+  eqs!("-0", num!(0) / num!(-52.0));
+}
+
+#[test]
+fn test_to_string_015() {
+  // Precision and width are applied to zero with a positive exponent.
+  assert_eq!("0.00", format!("{:.2}", num!(0E+1)));
+  assert_eq!("   0", format!("{:>4}", num!(0E+1)));
+}
